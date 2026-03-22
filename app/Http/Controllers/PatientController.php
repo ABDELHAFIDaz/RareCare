@@ -7,15 +7,21 @@ use Illuminate\Http\Request;
 
 class PatientController extends Controller
 {
-    public function showPatients()
+    public function index()
     {
+
         $patients = Patient::all();
 
-        return view('patients', compact('patients'));
+        return response()->json([
+            'success' => true,
+            'data' => $patients
+        ], 200);
+
     }
 
-    public function storePatient(Request $request)
+    public function store(Request $request)
     {
+
         $patientData = $request->validate([
             'fullname' => 'required|string|max:100',
             'email' => 'required|email|max:255',
@@ -24,20 +30,31 @@ class PatientController extends Controller
             'disease' => 'nullable|string|max:255'
         ]);
 
-        Patient::create($patientData);
+        $patient = Patient::create($patientData);
 
-        return redirect('/patients');
+        return response()->json([
+            'success' => true,
+            'message' => 'Patient added successfully',
+            'data' => $patient
+        ], 201);
+
     }
 
-    public function removePatient(Patient $patient)
+    public function destroy(Patient $patient)
     {
+
         $patient->delete();
 
-        return redirect('/patients');
+        return response()->json([
+            'success' => true,
+            'message' => 'Patient deleted successfully'
+        ], 200);
+
     }
 
-    public function updatePatient(Request $request)
+    public function update(Request $request, Patient $patient)
     {
+
         $patientData = $request->validate([
             'fullname' => 'required|string|max:100',
             'email' => 'required|email|max:255',
@@ -46,8 +63,13 @@ class PatientController extends Controller
             'disease' => 'nullable|string|max:255'
         ]);
 
-        Patient::findOrFail($request->id)->update($patientData);
+        $patient->update($patientData);
 
-        return redirect('/patients');
+        return response()->json([
+            'success' => true,
+            'message' => 'Patient updated successfully',
+            'data' => $patient
+        ], 200);
+
     }
 }
